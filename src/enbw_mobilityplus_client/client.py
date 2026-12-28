@@ -58,8 +58,20 @@ class EnBWMobilityPlusClient:
             api_key: API key for EnBW API
             ocp_apim_subscription_key: Azure APIM subscription key
         """
-        # Use cookies to maintain session state (required for EnBW API)
-        self.client = httpx.Client(timeout=30.0, follow_redirects=False, cookies=httpx.Cookies())
+        # Use cookies to maintain session state (required for EnBW API).
+        # Auth0 rejects the default python-httpx agent before the password step.
+        # Request headers still override this, so API calls keep their own user-agent.
+        self.client = httpx.Client(
+            timeout=30.0,
+            follow_redirects=False,
+            cookies=httpx.Cookies(),
+            headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 "
+                    "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+                )
+            },
+        )
         self.access_token: Optional[str] = None
         self.refresh_token: Optional[str] = None
         self.charging_account_id: Optional[str] = None
